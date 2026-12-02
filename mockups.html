@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Conductor — Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface-2: #f5f5f7;
+    --surface-3: #e8e8ed;
+    --border: rgba(0,0,0,0.08);
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-3: #aeaeb2;
+    --accent: #0071e3;
+    --accent-soft: #e8f0fb;
+    --green: #34c759;
+    --green-soft: #e8f8ed;
+    --orange: #ff9f0a;
+    --orange-soft: #fff4e0;
+    --red: #ff3b30;
+    --red-soft: #ffeceb;
+    --purple: #bf5af2;
+    --purple-soft: #f5eaff;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 32px;
+  }
+
+  h1.page-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  /* ── Tab nav ── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.18s ease;
+    border: none;
+    background: none;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 6px rgba(0,113,227,0.35);
+  }
+  .tab:not(.active):hover { background: var(--surface-2); color: var(--text); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Obsidian chrome wrapper ── */
+  .obsidian-frame {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 18px;
+    background: rgba(245,245,247,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #febc2e; }
+  .dot-green { background: #28c840; }
+  .titlebar-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-left: 10px;
+  }
+
+  .content { padding: 28px 32px 36px; }
+
+  /* ── Screen 1: Dashboard ── */
+  .greeting {
+    margin-bottom: 28px;
+  }
+  .greeting .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .greeting h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .greeting h2 span { color: var(--accent); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .stat-card .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    margin-bottom: 8px;
+  }
+  .stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .stat-card .stat-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 4px;
+  }
+  .stat-card.accent .stat-value { color: var(--accent); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.orange .stat-value { color: var(--orange); }
+  .stat-card.purple .stat-value { color: var(--purple); }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-3);
+    margin-bottom: 12px;
+  }
+
+  .note-queue {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .note-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .note-row:hover { background: var(--accent-soft); border-color: rgba(0,113,227,0.2); }
+  .method-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-srs { background: var(--accent-soft); color: var(--accent); }
+  .badge-feynman { background: var(--purple-soft); color: var(--purple); }
+  .badge-recall { background: var(--green-soft); color: var(--green); }
+  .note-title { font-size: 14px; font-weight: 500; flex: 1; }
+  .note-mastery {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mastery-bar {
+    width: 60px;
+    height: 4px;
+    background: var(--surface-3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mastery-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--orange), var(--green));
+    transition: width 0.3s;
+  }
+  .mastery-pct { font-size: 12px; font-weight: 600; color: var(--text-2); min-width: 28px; text-align: right; }
+
+  .note-due { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .note-due.overdue { color: var(--red); }
+
+  .start-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: -0.1px;
+    box-shadow: 0 2px 12px rgba(0,113,227,0.35);
+    transition: all 0.15s;
+  }
+  .start-btn:hover { background: #0077ed; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,113,227,0.4); }
+
+  /* ── Screen 2: Flashcard ── */
+  .session-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .session-meta { display: flex; align-items: center; gap: 12px; }
+  .session-pill {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .session-progress-text { font-size: 13px; font-weight: 500; color: var(--text-2); }
+  .session-close {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--surface-3);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .card-container {
+    perspective: 1200px;
+    margin-bottom: 20px;
+  }
+  .flashcard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .flashcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .card-side-label {
+    position: absolute;
+    top: 16px; left: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+  }
+  .card-note-ref {
+    position: absolute;
+    top: 16px; right: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .card-question {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    max-width: 420px;
+  }
+  .flip-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-answer-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .answer-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+  .answer-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .rating-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .rating-btn {
+    padding: 12px 8px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .rating-btn:hover { transform: translateY(-2px); }
+  .rating-btn .r-label { font-size: 13px; font-weight: 600; }
+  .rating-btn .r-interval { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+  .rating-again { border-color: var(--red); }
+  .rating-again:hover { background: var(--red-soft); border-color: var(--red); }
+  .rating-again .r-label { color: var(--red); }
+  .rating-hard { border-color: var(--orange); }
+  .rating-hard:hover { background: var(--orange-soft); }
+  .rating-hard .r-label { color: var(--orange); }
+  .rating-good { border-color: var(--green); }
+  .rating-good:hover { background: var(--green-soft); }
+  .rating-good .r-label { color: var(--green); }
+  .rating-easy { border-color: var(--accent); }
+  .rating-easy:hover { background: var(--accent-soft); }
+  .rating-easy .r-label { color: var(--accent); }
+
+  /* ── Screen 3: Feynman ── */
+  .feynman-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .feynman-panel {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-3);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .source-excerpt {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .source-excerpt strong { color: var(--text); font-weight: 600; }
+  .feynman-textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: none;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 12px;
+  }
+  .feynman-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,113,227,0.1); }
+  .feynman-textarea::placeholder { color: var(--text-3); }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .analyze-btn:hover { background: #0077ed; }
+  .claude-badge {
+    font-size: 10px;
+    background: rgba(255,255,255,0.25);
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .gap-analysis {
+    margin-top: 20px;
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+  }
+  .gap-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .gap-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .clarity-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .clarity-label { font-size: 11px; color: var(--text-3); }
+  .clarity-value { font-size: 20px; font-weight: 700; color: var(--orange); letter-spacing: -0.5px; }
+
+  .gap-list { display: flex; flex-direction: column; gap: 8px; }
+  .gap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .gap-item.critical { background: var(--red-soft); border-color: rgba(255,59,48,0.2); }
+  .gap-item.moderate { background: var(--orange-soft); border-color: rgba(255,159,10,0.2); }
+  .gap-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .gap-dot.critical { background: var(--red); }
+  .gap-dot.moderate { background: var(--orange); }
+  .gap-dot.ok { background: var(--green); }
+  .gap-text { font-size: 13px; line-height: 1.5; color: var(--text); flex: 1; }
+  .gap-text span { font-weight: 600; }
+  .gap-link { font-size: 11px; color: var(--accent); cursor: pointer; white-space: nowrap; }
+
+  .feynman-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    justify-content: flex-end;
+  }
+  .btn-secondary {
+    padding: 9px 18px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--surface-2); color: var(--text); }
+  .btn-primary {
+    padding: 9px 18px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 1px 6px rgba(0,113,227,0.3);
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: #0077ed; }
+
+  /* ── Method switcher ── */
+  .method-switcher {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .method-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    transition: all 0.15s;
+  }
+  .method-chip.active-srs { background: var(--accent-soft); border-color: rgba(0,113,227,0.3); color: var(--accent); }
+  .method-chip.active-feynman { background: var(--purple-soft); border-color: rgba(191,90,242,0.3); color: var(--purple); }
+  .method-chip.active-recall { background: var(--green-soft); border-color: rgba(52,199,89,0.3); color: var(--green); }
+
+  .note-context-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 20px;
+  }
+  .note-context-pill .dot { width: 7px; height: 7px; background: var(--purple); }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Study Conductor — UI Mockups</h1>
+
+<div class="tabs">
+  <button class="tab active" onclick="showScreen('s1', this)">① Dashboard</button>
+  <button class="tab" onclick="showScreen('s2', this)">② Flashcard Review</button>
+  <button class="tab" onclick="showScreen('s3', this)">③ Feynman Mode</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1: Dashboard
+══════════════════════════════════════════ -->
+<div id="s1" class="screen active">
+  <div class="obsidian-frame">
+    <div class="titlebar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="titlebar-title">Study Conductor</span>
+    </div>
+    <div class="content">
+      <div class="greeting">
+        <div class="label">Monday, 1 December</div>
+        <h2>You have <span>12 notes</span> due today.</h2>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card accent">
+          <div class="stat-label">Due Now</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub">+3 overdue</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">days in a row</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Avg Mastery</div>
+          <div class="stat-value">67%</div>
+          <div class="stat-sub">across 84 notes</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">Today's Goal</div>
+          <div class="stat-value">20</div>
+          <div class="stat-sub">notes · 0 done</div>
+        </div>
+      </div>
+
+      <div class="section-label">Up next — suggested queue</div>
+      <div class="note-queue">
+        <div class="note-row">
+          <span class="method-badge badge-feynman">Feynman</span>
+          <span class="note-title">Transformer Architecture — Self-Attention</span>
+          <div class="note-mastery">
+            <div class="mastery-bar"><div class="mastery-fill" style="width:28%"></div></div>
+            <span class="mastery-pct">28%</span>
+          </div>
+          <span class="note-due overdue">3 days ago</span>
+        </div>
+        <div class="note-row">
+          <span class="method-badge badge-srs">SRS</span>
+          <span class="note-title">Japanese Vocab — JLPT N3 Set 7</span>
+          <div class="note-mastery">
+            <div class="mastery-bar"><div class="mastery-fill" style="width:61%"></div></div>
+            <span class="mastery-pct">61%</span>
+          </div>
+          <span class="note-due overdue">Yesterday</span>
+        </div>
+        <div class="note-row">
+          <span class="method-badge badge-recall">Recall</span>
+          <span class="note-title">Lecture 9 — Macroeconomics: IS-LM Model</span>
+          <div class="note-mastery">
+            <div class="mastery-bar"><div class="mastery-fill" style="width:52%"></div></div>
+            <span class="mastery-pct">52%</span>
+          </div>
+          <span class="note-due">Today</span>
+        </div>
+        <div class="note-row">
+          <span class="method-badge badge-srs">SRS</span>
+          <span class="note-title">React Hooks — useEffect patterns</span>
+          <div class="note-mastery">
+            <div class="mastery-bar"><div class="mastery-fill" style="width:79%"></div></div>
+            <span class="mastery-pct">79%</span>
+          </div>
+          <span class="note-due">Today</span>
+        </div>
+        <div class="note-row" style="opacity:0.5">
+          <span class="method-badge badge-feynman">Feynman</span>
+          <span class="note-title">+8 more notes…</span>
+          <div class="note-mastery" style="margin-left:auto"></div>
+          <span class="note-due"></span>
+        </div>
+      </div>
+
+      <button class="start-btn">Start Study Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2: Flashcard Review
+══════════════════════════════════════════ -->
+<div id="s2" class="screen">
+  <div class="obsidian-frame">
+    <div class="titlebar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="titlebar-title">Study Session · Japanese Vocab — JLPT N3 Set 7</span>
+    </div>
+    <div class="content">
+      <div class="session-header">
+        <div class="session-meta">
+          <span class="session-pill">SRS</span>
+          <span class="session-progress-text">Card 5 of 18 · 2 remaining today</span>
+        </div>
+        <div class="session-close">✕</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 28%"></div>
+      </div>
+
+      <div class="method-switcher">
+        <span class="method-chip active-srs">SRS</span>
+        <span class="method-chip">Feynman</span>
+        <span class="method-chip">Recall</span>
+      </div>
+
+      <div class="note-context-pill">
+        <div class="dot"></div>
+        Japanese Vocab — JLPT N3 Set 7
+      </div>
+
+      <div class="card-container">
+        <div class="flashcard">
+          <span class="card-side-label">Front</span>
+          <span class="card-note-ref">Card 5 / 42</span>
+          <div class="card-question">何故 (なぜ)</div>
+          <div class="flip-hint">Click to reveal answer</div>
+        </div>
+      </div>
+
+      <div class="card-answer-panel">
+        <div class="answer-label">Answer</div>
+        <div class="answer-text">
+          <strong>Naze</strong> — "Why / What reason" (formal register)<br>
+          <span style="color: var(--text-3); font-size: 13px;">Example: 何故そう思うの？ — Why do you think so?</span>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-bottom: 10px;">How well did you remember?</div>
+      <div class="rating-row">
+        <div class="rating-btn rating-again">
+          <div class="r-label">Again</div>
+          <div class="r-interval">< 1 min</div>
+        </div>
+        <div class="rating-btn rating-hard">
+          <div class="r-label">Hard</div>
+          <div class="r-interval">6 min</div>
+        </div>
+        <div class="rating-btn rating-good">
+          <div class="r-label">Good</div>
+          <div class="r-interval">1 day</div>
+        </div>
+        <div class="rating-btn rating-easy">
+          <div class="r-label">Easy</div>
+          <div class="r-interval">4 days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3: Feynman Mode
+══════════════════════════════════════════ -->
+<div id="s3" class="screen">
+  <div class="obsidian-frame">
+    <div class="titlebar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="titlebar-title">Study Session · Transformer Architecture — Self-Attention</span>
+    </div>
+    <div class="content">
+      <div class="session-header">
+        <div class="session-meta">
+          <span class="session-pill" style="background: var(--purple-soft); color: var(--purple);">Feynman</span>
+          <span class="session-progress-text">Note 1 of 12 · mastery 28%</span>
+        </div>
+        <div class="session-close">✕</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 8%; background: linear-gradient(90deg, var(--purple), var(--accent));"></div>
+      </div>
+
+      <div class="method-switcher">
+        <span class="method-chip">SRS</span>
+        <span class="method-chip active-feynman">Feynman</span>
+        <span class="method-chip">Recall</span>
+      </div>
+
+      <div class="note-context-pill">
+        <div class="dot" style="background: var(--purple)"></div>
+        Transformer Architecture — Self-Attention
+      </div>
+
+      <div class="feynman-layout">
+        <div class="feynman-panel">
+          <div class="panel-title">Source Note</div>
+          <div class="source-excerpt">
+            Self-attention allows the model to relate different positions of a single sequence in order to compute a representation of the sequence.<br><br>
+            <strong>Query, Key, Value:</strong> Each token is projected into three vectors. The attention score is computed as the dot product of Query with all Keys, scaled by √d_k, then softmaxed. The output is a weighted sum of Values.<br><br>
+            <strong>Multi-head attention</strong> runs h attention functions in parallel, allowing the model to jointly attend to information from different representation subspaces.
+          </div>
+        </div>
+        <div class="feynman-panel">
+          <div class="panel-title">Explain It Simply</div>
+          <textarea class="feynman-textarea" placeholder="Pretend you're explaining this to someone who has never heard of machine learning. Use simple words and an analogy if you can…">Self-attention is like a room full of people where each person looks around to decide who else in the room is relevant to what they're saying. Each person has a "question" they're asking, and everyone else has an "answer card." You match questions to answers to figure out who to pay attention to.
+
+The transformer does this for each word in a sentence at the same time, so "bank" in "river bank" knows to look at "river" more than "money."</textarea>
+          <button class="analyze-btn">
+            Analyze with Claude <span class="claude-badge">claude -p</span>
+          </button>
+        </div>
+
+        <div class="gap-analysis">
+          <div class="gap-title-row">
+            <span class="gap-title">Gap Analysis — Claude's Feedback</span>
+            <div class="clarity-score">
+              <span class="clarity-label">Clarity score</span>
+              <span class="clarity-value">64%</span>
+            </div>
+          </div>
+          <div class="gap-list">
+            <div class="gap-item critical">
+              <div class="gap-dot critical"></div>
+              <div class="gap-text">Your analogy skips <span>Query/Key/Value mechanics</span> — the "question & answer card" framing misses that Values are what's actually read, not the Keys.</div>
+              <span class="gap-link">Jump to note</span>
+            </div>
+            <div class="gap-item moderate">
+              <div class="gap-dot moderate"></div>
+              <div class="gap-text"><span>Scaling by sqrt(d_k)</span> not mentioned — this is important for preventing vanishing gradients in the softmax.</div>
+              <span class="gap-link">Jump to note</span>
+            </div>
+            <div class="gap-item">
+              <div class="gap-dot ok"></div>
+              <div class="gap-text">Good intuition on context-dependent word meaning — the "bank/river" example is spot-on.</div>
+            </div>
+          </div>
+          <div class="feynman-actions">
+            <button class="btn-secondary">Revise explanation</button>
+            <button class="btn-primary">Mark and continue</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "id": "study-conductor",
+  "name": "Study Conductor",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Unified study session orchestrator - SRS, Feynman, Active Recall, all in one workflow.",
+  "author": "Study Conductor",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

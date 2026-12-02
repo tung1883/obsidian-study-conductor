@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Conductor - Sources and Live Output Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Obsidian default theme variables (what the plugin CSS runs on) ===== */
+:root, body.theme-dark {
+  --background-primary: #1e1e1e;
+  --background-secondary: #262626;
+  --background-secondary-alt: #161616;
+  --background-modifier-border: #363636;
+  --background-modifier-hover: rgba(255,255,255,0.075);
+  --background-modifier-form-field: rgba(0,0,0,0.3);
+  --interactive-normal: #363636;
+  --interactive-hover: #3f3f3f;
+  --interactive-accent: #7b6cd9;
+  --interactive-accent-rgb: 123,108,217;
+  --text-on-accent: #ffffff;
+  --text-normal: #dadada;
+  --text-muted: #b3b3b3;
+  --text-faint: #666666;
+  --text-accent: #a99fe8;
+  --text-accent-hover: #c1b8f5;
+  --color-red: #fb464c;    --color-red-rgb: 251,70,76;
+  --color-orange: #e9973f; --color-orange-rgb: 233,151,63;
+  --color-green: #44cf6e;  --color-green-rgb: 68,207,110;
+  --color-purple: #a882ff; --color-purple-rgb: 168,130,255;
+  --font-monospace: "Cascadia Code", Consolas, "SF Mono", monospace;
+}
+body.theme-light {
+  --background-primary: #ffffff;
+  --background-secondary: #f6f6f6;
+  --background-secondary-alt: #e3e3e3;
+  --background-modifier-border: #e0e0e0;
+  --background-modifier-hover: rgba(0,0,0,0.05);
+  --background-modifier-form-field: #ffffff;
+  --interactive-normal: #f2f3f5;
+  --interactive-hover: #e9e9e9;
+  --interactive-accent: #705dcf;
+  --interactive-accent-rgb: 112,93,207;
+  --text-normal: #222222;
+  --text-muted: #5c5c5c;
+  --text-faint: #ababab;
+  --text-accent: #705dcf;
+  --text-accent-hover: #5a48b5;
+  --color-red: #e93147;    --color-red-rgb: 233,49,71;
+  --color-orange: #ec7500; --color-orange-rgb: 236,117,0;
+  --color-green: #08b94e;  --color-green-rgb: 8,185,78;
+  --color-purple: #886ce4; --color-purple-rgb: 136,108,228;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  background: #0d0d0d;
+  color: var(--text-normal);
+  padding: 20px;
+}
+body.theme-light { background: #cfcfd2; }
+
+/* ===== Obsidian base controls (Obsidian styles these globally) ===== */
+button {
+  font-family: inherit;
+  font-size: 13px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--interactive-normal);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+button:hover { background: var(--interactive-hover); }
+button[disabled] { opacity: 0.5; cursor: default; }
+input[type="text"], textarea {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-normal);
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+input[type="text"] { height: 30px; }
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--interactive-accent); }
+
+/* ===== Mock page chrome (not part of the plugin) ===== */
+.mock-bar {
+  max-width: 1080px; margin: 0 auto 14px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 13px; color: #9a9a9a;
+}
+.mock-bar .title { font-weight: 600; color: #e6e6e6; margin-right: 8px; }
+body.theme-light .mock-bar { color: #555; }
+body.theme-light .mock-bar .title { color: #111; }
+.mock-bar button { background: #2a2a2a; color: #ddd; }
+body.theme-light .mock-bar button { background: #f5f5f5; color: #222; }
+.mock-bar button.on { background: var(--interactive-accent); color: #fff; }
+.mock-bar .sp { flex: 1; }
+
+/* ===== Obsidian window chrome ===== */
+.app {
+  max-width: 1080px; margin: 0 auto;
+  height: 800px;
+  display: flex; flex-direction: column;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px; overflow: hidden;
+}
+.tab-bar {
+  background: var(--background-secondary-alt);
+  display: flex; align-items: flex-end; gap: 2px;
+  padding: 6px 8px 0; height: 38px;
+}
+.tab {
+  display: flex; align-items: center; gap: 10px;
+  height: 32px; padding: 0 12px;
+  font-size: 12.5px; color: var(--text-muted);
+  border-radius: 6px 6px 0 0;
+}
+.tab.active { background: var(--background-primary); color: var(--text-normal); }
+.tab .tx { color: var(--text-faint); }
+.view-header {
+  height: 36px; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--text-muted);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.view-content { flex: 1; overflow-y: auto; width: 100%; }
+.mock-screen { display: none; }
+.mock-screen.active { display: block; }
+
+/* ===== Plugin styles.css, embedded unchanged ===== */
+.sc-view {
+  padding: 24px;
+  max-width: 860px;
+  margin: 0 auto;
+  height: 100%;
+  overflow-y: auto;
+  color: var(--text-normal);
+  background: var(--background-primary);
+}
+
+/* ---- Dashboard ---- */
+
+.sc-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sc-self-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sc-self-rate-input {
+  width: 80px;
+  padding: 6px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 14px;
+}
+
+.sc-row-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sc-dashboard,
+.sc-session-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sc-greeting {
+  margin-bottom: 4px;
+}
+
+.sc-greeting-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.sc-greeting-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--text-normal);
+}
+
+.sc-greeting-title span {
+  color: var(--interactive-accent);
+}
+
+/* ---- Stat grid ---- */
+
+.sc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.sc-stat-card {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.sc-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin-bottom: 6px;
+}
+
+.sc-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+  color: var(--interactive-accent);
+}
+
+.sc-stat-sub {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 4px;
+}
+
+/* ---- Section label ---- */
+
+.sc-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+/* ---- Note queue ---- */
+
+.sc-note-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sc-note-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.sc-note-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.sc-note-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-note-due {
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.sc-note-due.overdue {
+  color: var(--color-red);
+}
+
+/* ---- Method badge ---- */
+
+.sc-method-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.badge-srs {
+  background: rgba(var(--interactive-accent-rgb, 0, 113, 227), 0.12);
+  color: var(--interactive-accent);
+}
+
+.badge-feynman {
+  background: rgba(var(--color-purple-rgb, 191, 90, 242), 0.12);
+  color: var(--color-purple);
+}
+
+.badge-recall {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.12);
+  color: var(--color-green);
+}
+
+/* ---- Mastery bar ---- */
+
+.sc-mastery-bar {
+  width: 56px;
+  height: 4px;
+  background: var(--background-modifier-border);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sc-mastery-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--interactive-accent);
+  transition: width 0.3s;
+}
+
+.sc-mastery-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 28px;
+  text-align: right;
+}
+
+/* ---- Buttons ---- */
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  transition: all 0.12s;
+}
+
+.sc-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.sc-btn-primary {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  width: 100%;
+  padding: 13px;
+  font-size: 15px;
+}
+
+.sc-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.sc-btn-secondary {
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  border-color: var(--background-modifier-border);
+}
+
+.sc-btn-secondary:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.sc-btn-danger {
+  color: var(--color-red);
+  border-color: var(--color-red);
+}
+
+/* ---- Session header ---- */
+
+.sc-session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.sc-session-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-session-pill {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(var(--interactive-accent-rgb, 0, 113, 227), 0.12);
+  color: var(--interactive-accent);
+}
+
+.sc-session-pill.pill-feynman {
+  background: rgba(var(--color-purple-rgb, 191, 90, 242), 0.12);
+  color: var(--color-purple);
+}
+
+.sc-session-pill.pill-recall {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.12);
+  color: var(--color-green);
+}
+
+.sc-session-progress-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sc-session-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: all 0.12s;
+}
+
+.sc-session-close:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* ---- Progress bar ---- */
+
+.sc-progress-bar {
+  height: 3px;
+  background: var(--background-modifier-border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.sc-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--interactive-accent);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---- Method chips ---- */
+
+.sc-method-chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sc-chip {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  transition: all 0.12s;
+}
+
+.sc-chip:hover {
+  color: var(--text-normal);
+}
+
+.chip-active-srs {
+  background: rgba(var(--interactive-accent-rgb, 0, 113, 227), 0.1);
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.chip-active-feynman {
+  background: rgba(var(--color-purple-rgb, 191, 90, 242), 0.1);
+  border-color: var(--color-purple);
+  color: var(--color-purple);
+}
+
+.chip-active-recall {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.1);
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+/* ---- Flashcard ---- */
+
+.sc-note-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.sc-flashcard {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 16px;
+  padding: 44px 36px;
+  text-align: center;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.12s, box-shadow 0.12s;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.sc-flashcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+}
+
+.sc-card-side-label {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.sc-card-ref {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.sc-card-question {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  color: var(--text-normal);
+  max-width: 400px;
+}
+
+.sc-card-hint {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.sc-card-answer-panel {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.sc-answer-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.sc-answer-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-normal);
+}
+
+/* ---- Rating grid ---- */
+
+.sc-rating-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sc-rating-btn {
+  padding: 11px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.12s;
+}
+
+.sc-rating-btn:hover {
+  transform: translateY(-2px);
+}
+
+.sc-rating-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sc-rating-interval {
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+.rating-again {
+  border-color: var(--color-red);
+}
+
+.rating-again:hover {
+  background: rgba(var(--color-red-rgb, 255, 59, 48), 0.08);
+}
+
+.rating-again .sc-rating-label {
+  color: var(--color-red);
+}
+
+.rating-hard {
+  border-color: var(--color-orange);
+}
+
+.rating-hard:hover {
+  background: rgba(var(--color-orange-rgb, 255, 159, 10), 0.08);
+}
+
+.rating-hard .sc-rating-label {
+  color: var(--color-orange);
+}
+
+.rating-good {
+  border-color: var(--color-green);
+}
+
+.rating-good:hover {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.08);
+}
+
+.rating-good .sc-rating-label {
+  color: var(--color-green);
+}
+
+.rating-easy {
+  border-color: var(--interactive-accent);
+}
+
+.rating-easy:hover {
+  background: rgba(var(--interactive-accent-rgb, 0, 113, 227), 0.08);
+}
+
+.rating-easy .sc-rating-label {
+  color: var(--interactive-accent);
+}
+
+/* ---- Feynman layout ---- */
+
+.sc-feynman-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sc-feynman-panel {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.sc-feynman-source-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sc-feynman-source-title-row .sc-panel-title {
+  margin-bottom: 0;
+}
+
+.sc-feynman-source-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sc-icon-btn {
+  background: var(--background-modifier-hover);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sc-icon-btn:hover {
+  background: var(--background-modifier-border);
+  color: var(--text-normal);
+}
+
+.sc-source-excerpt {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.sc-panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-faint);
+  margin-bottom: 12px;
+}
+
+.sc-source-excerpt {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sc-textarea {
+  width: 100%;
+  min-height: 160px;
+  resize: none;
+  border: 1.5px solid var(--background-modifier-border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  font-family: inherit;
+  color: var(--text-normal);
+  background: var(--background-primary);
+  outline: none;
+  transition: border-color 0.15s;
+  margin-bottom: 10px;
+}
+
+.sc-textarea:focus {
+  border-color: var(--interactive-accent);
+}
+
+.sc-textarea::placeholder {
+  color: var(--text-faint);
+}
+
+/* ---- Gap analysis ---- */
+
+.sc-gap-analysis {
+  grid-column: 1 / -1;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.sc-gap-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sc-gap-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.sc-clarity-score-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-right: 6px;
+}
+
+.sc-clarity-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-orange);
+  letter-spacing: -0.5px;
+}
+
+.sc-gap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-gap-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.sc-gap-item.gap-critical {
+  background: rgba(var(--color-red-rgb, 255, 59, 48), 0.06);
+  border-color: rgba(var(--color-red-rgb, 255, 59, 48), 0.2);
+}
+
+.sc-gap-item.gap-moderate {
+  background: rgba(var(--color-orange-rgb, 255, 159, 10), 0.06);
+  border-color: rgba(var(--color-orange-rgb, 255, 159, 10), 0.2);
+}
+
+.sc-gap-item.gap-ok {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.06);
+  border-color: rgba(var(--color-green-rgb, 52, 199, 89), 0.2);
+}
+
+.sc-gap-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.sc-gap-dot.dot-critical { background: var(--color-red); }
+.sc-gap-dot.dot-moderate { background: var(--color-orange); }
+.sc-gap-dot.dot-ok { background: var(--color-green); }
+
+.sc-gap-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-normal);
+  flex: 1;
+}
+
+.sc-feynman-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+/* ---- Recall screen ---- */
+
+.sc-question-box {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-normal);
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.sc-score-panel {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 12px;
+}
+
+.sc-score-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+
+.sc-score-feedback {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ---- Summary screen ---- */
+
+.sc-summary {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.sc-summary-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-normal);
+  margin-bottom: 8px;
+}
+
+.sc-summary-subtitle {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+
+.sc-summary-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 32px;
+}
+
+.sc-summary-stat-value {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--interactive-accent);
+}
+
+.sc-summary-stat-label {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 4px;
+}
+
+/* ---- Empty state ---- */
+
+.sc-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+}
+
+.sc-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-normal);
+}
+
+.sc-empty-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+/* ---- Dashboard header buttons ---- */
+
+.sc-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.sc-header-btns {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---- Explain screen ---- */
+
+.sc-explain-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-normal);
+  margin-bottom: 10px;
+}
+
+.sc-explain-concept-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 15px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.sc-explain-concept-input:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+.sc-btn-ghost {
+  background: transparent;
+  border: none;
+  color: var(--text-accent);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 0;
+  margin-bottom: 10px;
+}
+
+.sc-btn-ghost:hover { color: var(--text-accent-hover); }
+
+.sc-explain-source-wrap {
+  margin-bottom: 14px;
+}
+
+.sc-explain-source-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.sc-explain-source-area {
+  height: 120px;
+}
+
+.sc-explain-generate-btn {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.sc-explain-output-wrap {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.sc-explain-output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sc-explain-output-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.sc-explain-output-area {
+  width: 100%;
+  height: 320px;
+  font-family: var(--font-monospace);
+  font-size: 12px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* ---- Note row actions ---- */
+
+.sc-note-row {
+  flex-wrap: wrap;
+}
+
+.sc-row-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+/* ---- Activity heatmap ---- */
+
+.sc-heatmap-wrap {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.sc-heatmap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.sc-heatmap-head .sc-section-label {
+  margin: 0;
+}
+
+.sc-heatmap-total {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sc-heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 3px;
+  overflow-x: auto;
+}
+
+.sc-heat-cell {
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+}
+
+.sc-heat-cell.heat-1 { background: rgba(var(--color-green-rgb, 52, 199, 89), 0.3); }
+.sc-heat-cell.heat-2 { background: rgba(var(--color-green-rgb, 52, 199, 89), 0.5); }
+.sc-heat-cell.heat-3 { background: rgba(var(--color-green-rgb, 52, 199, 89), 0.75); }
+.sc-heat-cell.heat-4 { background: var(--color-green); }
+.sc-heat-cell.heat-future { opacity: 0.3; }
+
+/* ---- Quiz ---- */
+
+.sc-session-pill.pill-quiz {
+  background: rgba(var(--color-orange-rgb, 255, 149, 0), 0.12);
+  color: var(--color-orange);
+}
+
+.sc-quiz-counter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sc-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  color: var(--text-normal);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.sc-quiz-option:hover:not([disabled]) {
+  background: var(--background-modifier-hover);
+  border-color: var(--interactive-accent);
+}
+
+.sc-quiz-option[disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sc-quiz-option.is-correct,
+.sc-quiz-option.is-wrong {
+  opacity: 1;
+}
+
+.sc-quiz-option.is-correct {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.1);
+  border-color: var(--color-green);
+}
+
+.sc-quiz-option.is-wrong {
+  background: rgba(var(--color-red-rgb, 255, 59, 48), 0.1);
+  border-color: var(--color-red);
+}
+
+.sc-quiz-letter {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.sc-quiz-verdict {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.sc-quiz-verdict.verdict-correct { color: var(--color-green); }
+.sc-quiz-verdict.verdict-wrong { color: var(--color-red); }
+
+.sc-quiz-result {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.sc-quiz-result .sc-feynman-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+
+/* ===== NEW: source block (vault notes picker) ===== */
+.sc-source-toggles { display: flex; gap: 20px; }
+.sc-source-toggles .sc-btn-ghost { width: auto; height: auto; }
+.sc-trim-tag { color: var(--color-orange); font-size: 11px; margin-right: 6px; }
+.sc-budget-text { margin-top: 8px; }
+.sc-seg {
+  display: inline-flex; width: fit-content; padding: 2px; border-radius: 7px;
+  background: var(--background-modifier-border);
+}
+.sc-seg button {
+  height: 26px; padding: 0 14px; font-size: 12px; font-weight: 500;
+  background: transparent; color: var(--text-muted); border-radius: 5px;
+}
+.sc-seg button:hover { background: transparent; color: var(--text-normal); }
+.sc-seg button.on { background: var(--background-primary); color: var(--text-normal); box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+
+.sc-source-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; align-items: center; }
+.sc-note-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 4px 4px 10px; font-size: 12px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+}
+.sc-note-chip .nm { font-weight: 500; color: var(--text-normal); }
+.sc-note-chip .sz { color: var(--text-faint); }
+.sc-note-chip .tr { color: var(--color-orange); font-size: 11px; }
+.sc-note-chip .rm {
+  width: 20px; height: 20px; padding: 0; border-radius: 5px;
+  background: transparent; color: var(--text-faint); font-size: 12px; line-height: 20px;
+}
+.sc-note-chip .rm:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.sc-chips-empty { font-size: 12px; color: var(--text-faint); }
+
+.sc-picker {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px; overflow: hidden;
+}
+.sc-picker-top { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--background-modifier-border); align-items: center; flex-wrap: wrap; }
+.sc-picker-top input { flex: 1; min-width: 160px; }
+.sc-folder-filters { display: flex; gap: 4px; }
+.sc-folder-filters button {
+  height: 24px; padding: 0 10px; font-size: 11.5px; border-radius: 12px;
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+}
+.sc-folder-filters button.on { background: rgba(var(--interactive-accent-rgb), 0.15); color: var(--text-accent); border-color: var(--interactive-accent); }
+.sc-picker-list { max-height: 214px; overflow-y: auto; }
+.sc-picker-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; cursor: pointer;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.sc-picker-row:last-child { border-bottom: 0; }
+.sc-picker-row:hover { background: var(--background-modifier-hover); }
+.sc-picker-row.sel { background: rgba(var(--interactive-accent-rgb), 0.08); }
+.sc-check {
+  width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px;
+  border: 1.5px solid var(--text-faint); position: relative;
+}
+.sc-picker-row.sel .sc-check { background: var(--interactive-accent); border-color: var(--interactive-accent); }
+.sc-picker-row.sel .sc-check::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
+  border: solid var(--text-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.sc-picker-main { flex: 1; min-width: 0; }
+.sc-picker-title { font-size: 13px; font-weight: 500; color: var(--text-normal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-picker-path { font-size: 11px; color: var(--text-faint); }
+.sc-picker-size { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.sc-tracked-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px;
+  background: rgba(var(--color-green-rgb), 0.12); color: var(--color-green);
+}
+.sc-picker-empty { padding: 18px; text-align: center; font-size: 12.5px; color: var(--text-faint); }
+
+.sc-budget { display: flex; flex-direction: column; gap: 6px; }
+.sc-budget-bar { height: 6px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
+.sc-budget-fill { height: 100%; background: var(--interactive-accent); transition: width 0.2s; }
+.sc-budget.over .sc-budget-fill { background: var(--color-orange); }
+.sc-budget-text { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; gap: 12px; }
+.sc-budget.over .sc-budget-text .warn { color: var(--color-orange); }
+
+/* ===== NEW: Claude activity panel (live output) ===== */
+.sc-activity {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px; overflow: hidden;
+}
+.sc-activity-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--background-modifier-border);
+}
+.sc-act-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-green); flex-shrink: 0; }
+.sc-activity.running .sc-act-dot { background: var(--interactive-accent); animation: sc-pulse 1.2s ease-in-out infinite; }
+.sc-activity.failed .sc-act-dot { background: var(--color-red); }
+.sc-activity.warn .sc-act-dot { background: var(--color-orange); }
+.sc-activity.cancelled .sc-act-dot { background: var(--text-faint); }
+@keyframes sc-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(var(--interactive-accent-rgb), 0.5); } 50% { box-shadow: 0 0 0 6px rgba(var(--interactive-accent-rgb), 0); } }
+.sc-act-title { font-size: 13.5px; font-weight: 600; color: var(--text-normal); }
+.sc-act-sub { font-size: 12px; color: var(--text-muted); }
+.sc-act-spacer { flex: 1; }
+.sc-act-meta { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; display: flex; gap: 8px; align-items: center; }
+.sc-model-chip {
+  font-family: var(--font-monospace); font-size: 11px;
+  padding: 2px 8px; border-radius: 10px;
+  background: var(--background-modifier-border); color: var(--text-muted);
+}
+.sc-act-btn { height: 26px; font-size: 12px; padding: 0 10px; }
+.sc-act-btn.danger { background: rgba(var(--color-red-rgb), 0.12); color: var(--color-red); }
+.sc-act-btn.danger:hover { background: rgba(var(--color-red-rgb), 0.2); }
+
+.sc-steps { list-style: none; margin: 0; padding: 10px 16px; display: flex; flex-direction: column; gap: 2px; }
+.sc-step { display: flex; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; color: var(--text-faint); }
+.sc-step-mark {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; position: relative;
+  border: 1.5px solid var(--text-faint);
+}
+.sc-step.done { color: var(--text-muted); }
+.sc-step.done .sc-step-mark { background: var(--color-green); border-color: var(--color-green); }
+.sc-step.done .sc-step-mark::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 7px;
+  border: solid var(--background-primary); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.sc-step.active { color: var(--text-normal); font-weight: 500; }
+.sc-step.active .sc-step-mark { border-color: var(--interactive-accent); border-top-color: transparent; animation: sc-spin 0.8s linear infinite; }
+.sc-step.error { color: var(--color-red); font-weight: 500; }
+.sc-step.error .sc-step-mark { border-color: var(--color-red); background: rgba(var(--color-red-rgb), 0.15); }
+.sc-step.error .sc-step-mark::before, .sc-step.error .sc-step-mark::after {
+  content: ""; position: absolute; left: 6px; top: 2.5px; width: 1.5px; height: 8px; background: var(--color-red);
+}
+.sc-step.error .sc-step-mark::before { transform: rotate(45deg); }
+.sc-step.error .sc-step-mark::after { transform: rotate(-45deg); }
+.sc-step.stalled { color: var(--color-orange); font-weight: 500; }
+.sc-step.stalled .sc-step-mark { border-color: var(--color-orange); }
+@keyframes sc-spin { to { transform: rotate(360deg); } }
+.sc-step-label { flex: 1; }
+.sc-step-meta { font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+.sc-stream-wrap { border-top: 1px solid var(--background-modifier-border); }
+.sc-stream-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 0; }
+.sc-stream-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); }
+.sc-stream-tools { display: flex; gap: 4px; }
+.sc-stream-tools button { height: 22px; font-size: 11px; padding: 0 8px; background: transparent; color: var(--text-muted); }
+.sc-stream-tools button:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.sc-stream {
+  margin: 6px 16px 14px; padding: 10px 12px; min-height: 70px; max-height: 190px; overflow-y: auto;
+  font-family: var(--font-monospace); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+  background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px;
+  color: var(--text-normal);
+}
+.sc-stream.err { color: var(--color-red); }
+.sc-stream .caret { display: inline-block; width: 7px; height: 14px; background: var(--interactive-accent); vertical-align: text-bottom; animation: sc-blink 1s steps(1) infinite; }
+@keyframes sc-blink { 50% { opacity: 0; } }
+.sc-stream-note { padding: 0 16px 12px; font-size: 11.5px; color: var(--text-faint); }
+.sc-act-actions { display: flex; gap: 8px; padding: 0 16px 14px; }
+.sc-act-actions .sc-btn { width: auto; flex: 0 0 auto; padding: 0 18px; }
+
+.mock-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); margin: 6px 0 -6px; }
+.mock-gap { height: 18px; }
+
+/* digest row + tag */
+.sc-digest-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); }
+.sc-digest-label { font-weight: 600; color: var(--text-normal); }
+.sc-digest-row select {
+  font-family: inherit; font-size: 12.5px; height: 28px; padding: 0 28px 0 10px; border: 0; border-radius: 5px;
+  background: var(--interactive-normal); color: var(--text-normal); cursor: pointer;
+}
+.sc-digest-hint { color: var(--text-faint); font-size: 12px; }
+.sc-digest-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 4px;
+  background: rgba(var(--interactive-accent-rgb), 0.15); color: var(--text-accent);
+}
+
+/* rendered explanation (Obsidian reading view look) */
+.sc-explain-result { background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 10px; overflow: hidden; }
+.sc-result-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--background-modifier-border); }
+.sc-result-head .ttl { flex: 1; font-size: 15px; font-weight: 700; color: var(--text-normal); }
+.sc-saved-bar { padding: 8px 16px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--background-modifier-border); display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-saved-bar .ok { color: var(--color-green); font-weight: 600; }
+.sc-saved-bar .path { font-family: var(--font-monospace); font-size: 11.5px; color: var(--text-accent); }
+.sc-md { padding: 6px 22px 20px; font-size: 14.5px; line-height: 1.6; color: var(--text-normal); }
+.sc-md h2 { font-size: 18px; margin: 22px 0 8px; font-weight: 700; }
+.sc-md blockquote { margin: 14px 0; padding: 4px 14px; border-left: 3px solid var(--interactive-accent); color: var(--text-muted); }
+.sc-md ul { margin: 6px 0; padding-left: 22px; }
+.sc-md table { border-collapse: collapse; margin: 10px 0; font-size: 13.5px; width: 100%; }
+.sc-md th, .sc-md td { border: 1px solid var(--background-modifier-border); padding: 6px 10px; text-align: left; }
+.sc-md th { background: var(--background-primary); font-weight: 600; }
+.sc-callout { margin: 14px 0; padding: 10px 14px; border-radius: 6px; background: rgba(var(--interactive-accent-rgb), 0.1); border-left: 3px solid var(--interactive-accent); }
+.sc-callout .ct { font-weight: 700; color: var(--text-accent); margin-bottom: 4px; font-size: 13px; }
+.sc-mermaid { margin: 12px 0; padding: 14px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px; text-align: center; }
+.sc-mermaid svg { max-width: 100%; height: auto; }
+.mm-node { fill: var(--background-secondary); stroke: var(--interactive-accent); stroke-width: 1.5; }
+.mm-bad { stroke: var(--color-red); }
+.mm-good { stroke: var(--color-green); }
+.mm-text { fill: var(--text-normal); font-size: 12px; font-family: Inter, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.mm-edge { stroke: var(--text-muted); stroke-width: 1.5; fill: none; }
+.mm-lbl { fill: var(--text-muted); font-size: 11px; font-family: Inter, sans-serif; text-anchor: middle; }
+</style>
+</head>
+<body class="theme-dark">
+
+<div class="mock-bar">
+  <span class="title">Study Conductor mockup</span>
+  <button class="on" data-screen="s1">1. Explain: vault note sources</button>
+  <button data-screen="s2">2. Analyze: live Claude output</button>
+  <button data-screen="s3">3. When it goes wrong</button>
+  <button data-screen="s4">4. Explain: digest and result</button>
+  <span class="sp"></span>
+  <button id="replay" style="display:none">Replay</button>
+  <button id="theme">Switch to light</button>
+</div>
+
+<div class="app">
+  <div class="tab-bar"><div class="tab active">Study Conductor <span class="tx">x</span></div></div>
+  <div class="view-header">Study Conductor</div>
+
+  <div class="view-content sc-view">
+
+    <!-- ================= SCREEN 1: Explain with vault notes ================= -->
+    <div class="mock-screen active" id="s1">
+      <div class="sc-session-screen">
+        <div class="sc-session-header">
+          <div class="sc-session-meta"><span class="sc-session-pill">EXPLAIN</span></div>
+          <div class="sc-session-close">x</div>
+        </div>
+
+        <div class="sc-explain-label">What concept do you want Claude to explain? Leave empty to explain the selected notes.</div>
+        <input type="text" class="sc-explain-concept-input" id="concept" placeholder="e.g. Branch prediction in pipelined CPUs">
+
+        <div class="sc-source-toggles">
+          <button class="sc-btn sc-btn-ghost sc-explain-source-toggle" id="togPaste">+ Add source material</button>
+          <button class="sc-btn sc-btn-ghost sc-explain-source-toggle" id="togVault">- Hide vault notes</button>
+        </div>
+
+        <div class="sc-explain-source-wrap" id="pasteWrap" style="display:none">
+          <div class="sc-explain-source-label">Paste notes, textbook excerpts, or any reference material:</div>
+          <textarea class="sc-textarea sc-explain-source-area" placeholder="Paste source material here..."></textarea>
+        </div>
+
+        <div class="sc-explain-source-wrap" id="vaultWrap">
+          <div class="sc-explain-source-label">Pick notes from your vault to use as reference:</div>
+          <div class="sc-picker">
+            <div class="sc-picker-top">
+              <input type="text" id="search" placeholder="Search notes by title...">
+              <div class="sc-folder-filters" id="folders"></div>
+            </div>
+            <div class="sc-picker-list" id="pickList"></div>
+          </div>
+          <div class="sc-budget-text" id="budget"><span id="budLeft"></span><span id="budRight" class="warn"></span></div>
+          <div class="sc-digest-row">
+            <span class="sc-digest-label">Digest</span>
+            <select id="digestMode"><option>Only when notes are too long</option><option>Always</option></select>
+            <span class="sc-digest-hint">A digest is a saved summary of each section. Claude uses it to pick what to read in full.</span>
+          </div>
+        </div>
+
+        <button class="sc-btn sc-btn-primary sc-explain-generate-btn" id="genBtn">Explain with Claude</button>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 2: Feynman analyze with live output ================= -->
+    <div class="mock-screen" id="s2">
+      <div class="sc-session-screen">
+        <div class="sc-session-header">
+          <div class="sc-session-meta">
+            <span class="sc-session-pill pill-feynman">FEYNMAN</span>
+            <span class="sc-session-progress-text">Note 1 of 1</span>
+          </div>
+          <div class="sc-session-close">x</div>
+        </div>
+        <div class="sc-progress-bar"><div class="sc-progress-fill" style="width:0%"></div></div>
+        <div class="sc-method-chips">
+          <span class="sc-chip">SRS</span><span class="sc-chip chip-active-feynman">FEYNMAN</span><span class="sc-chip">RECALL</span>
+        </div>
+
+        <div class="sc-feynman-layout">
+          <div class="sc-feynman-panel">
+            <div class="sc-feynman-source-title-row">
+              <span class="sc-panel-title">Source Note</span>
+              <div class="sc-feynman-source-actions"><button class="sc-icon-btn">open</button><button class="sc-icon-btn">hide</button></div>
+            </div>
+            <div class="sc-source-excerpt">A pipeline splits instruction execution into stages: fetch, decode, execute, memory, writeback. Each stage works on a different instruction at the same time, raising throughput without lowering latency.
+
+Hazards
+- Data hazard: an instruction needs a result not yet written. Fixed with forwarding or stalls.
+- Control hazard: a branch changes the PC. Fixed with branch prediction or flushing.
+- Structural hazard: two stages need the same hardware unit.</div>
+          </div>
+
+          <div class="sc-feynman-panel">
+            <div class="sc-panel-title">Explain It Simply</div>
+            <textarea class="sc-textarea" id="fText" style="width:100%;min-height:92px">Pipelining is like a laundry room: while one load is drying, the next is already washing. Each load still takes the same time, but you finish more loads per hour. A branch is like not knowing which pile comes next, so the machine guesses and sometimes has to throw the work away.</textarea>
+            <button class="sc-btn sc-btn-primary" id="fBtn" style="margin-top:10px">Analyzing...</button>
+          </div>
+
+          <div class="sc-activity running" id="act">
+            <div class="sc-activity-head">
+              <span class="sc-act-dot"></span>
+              <div>
+                <div class="sc-act-title" id="actTitle">Claude is working</div>
+                <div class="sc-act-sub" id="actSub">Analyzing your explanation against the source note</div>
+              </div>
+              <span class="sc-act-spacer"></span>
+              <div class="sc-act-meta"><span class="sc-model-chip">claude-haiku-5-5</span><span id="elapsed">0.0s</span></div>
+              <button class="sc-act-btn danger" id="cancel">Cancel</button>
+            </div>
+            <ul class="sc-steps" id="steps"></ul>
+            <div class="sc-stream-wrap">
+              <div class="sc-stream-head">
+                <span class="sc-stream-label">Live output</span>
+                <div class="sc-stream-tools"><button id="copyOut">Copy</button><button id="hideOut">Hide</button></div>
+              </div>
+              <pre class="sc-stream" id="stream" style="margin-top:6px"></pre>
+              <div class="sc-stream-note">This is the text Claude is writing, shown as it arrives. The score card appears once the reply is complete.</div>
+            </div>
+          </div>
+
+          <div class="sc-gap-analysis" id="result" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 3: failure states ================= -->
+    <div class="mock-screen" id="s3">
+      <div class="sc-session-screen">
+        <div class="sc-session-header">
+          <div class="sc-session-meta"><span class="sc-session-pill pill-feynman">FEYNMAN</span><span class="sc-session-progress-text">Failure states of the activity panel</span></div>
+          <div class="sc-session-close">x</div>
+        </div>
+
+        <div class="mock-label">Claude is not signed in (the problem you just hit)</div>
+        <div class="sc-activity failed">
+          <div class="sc-activity-head">
+            <span class="sc-act-dot"></span>
+            <div><div class="sc-act-title">Claude exited with an error</div><div class="sc-act-sub">Exit code 1 after 1.8s</div></div>
+            <span class="sc-act-spacer"></span>
+            <div class="sc-act-meta"><span class="sc-model-chip">claude-haiku-5-5</span></div>
+          </div>
+          <ul class="sc-steps">
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Build prompt</span><span class="sc-step-meta">2,140 chars</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Start Claude</span><span class="sc-step-meta">0.7s</span></li>
+            <li class="sc-step error"><span class="sc-step-mark"></span><span class="sc-step-label">Claude replied with an error instead of an answer</span><span class="sc-step-meta">1.8s</span></li>
+            <li class="sc-step"><span class="sc-step-mark"></span><span class="sc-step-label">Read result</span><span class="sc-step-meta"></span></li>
+          </ul>
+          <div class="sc-stream-wrap">
+            <div class="sc-stream-head"><span class="sc-stream-label">Output from Claude</span><div class="sc-stream-tools"><button>Copy</button></div></div>
+            <pre class="sc-stream err">Not logged in - Please run /login</pre>
+            <div class="sc-stream-note">Run <b>claude auth login</b> in a terminal, then retry. The plugin uses the same login as the claude command.</div>
+            <div class="sc-act-actions"><button class="sc-btn sc-btn-primary">Retry</button><button class="sc-btn sc-btn-secondary">Self-rate instead</button></div>
+          </div>
+        </div>
+
+        <div class="mock-label">No reply within the time limit</div>
+        <div class="sc-activity warn">
+          <div class="sc-activity-head">
+            <span class="sc-act-dot"></span>
+            <div><div class="sc-act-title">Claude took too long</div><div class="sc-act-sub">Stopped after 60s with no output</div></div>
+            <span class="sc-act-spacer"></span>
+            <div class="sc-act-meta"><span class="sc-model-chip">claude-haiku-5-5</span></div>
+          </div>
+          <ul class="sc-steps">
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Build prompt</span><span class="sc-step-meta">2,140 chars</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Start Claude</span><span class="sc-step-meta">0.7s</span></li>
+            <li class="sc-step stalled"><span class="sc-step-mark"></span><span class="sc-step-label">Waiting for the first word</span><span class="sc-step-meta">60.0s, gave up</span></li>
+            <li class="sc-step"><span class="sc-step-mark"></span><span class="sc-step-label">Receive reply</span><span class="sc-step-meta"></span></li>
+          </ul>
+          <div class="sc-act-actions"><button class="sc-btn sc-btn-primary">Retry</button><button class="sc-btn sc-btn-secondary">Self-rate instead</button></div>
+        </div>
+
+        <div class="mock-label">Reply arrived but was not valid JSON</div>
+        <div class="sc-activity warn">
+          <div class="sc-activity-head">
+            <span class="sc-act-dot"></span>
+            <div><div class="sc-act-title">Could not read Claude's reply</div><div class="sc-act-sub">Received 412 chars in 5.2s, expected a score</div></div>
+            <span class="sc-act-spacer"></span>
+            <div class="sc-act-meta"><span class="sc-model-chip">claude-haiku-5-5</span></div>
+          </div>
+          <ul class="sc-steps">
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Build prompt</span><span class="sc-step-meta">2,140 chars</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Start Claude</span><span class="sc-step-meta">0.7s</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Receive reply</span><span class="sc-step-meta">5.2s</span></li>
+            <li class="sc-step stalled"><span class="sc-step-mark"></span><span class="sc-step-label">Read result: no score found in the reply</span><span class="sc-step-meta"></span></li>
+          </ul>
+          <div class="sc-stream-wrap">
+            <div class="sc-stream-head"><span class="sc-stream-label">What Claude wrote</span><div class="sc-stream-tools"><button>Copy</button></div></div>
+            <pre class="sc-stream">Here is my evaluation of the explanation. The laundry analogy captures overlap well, but it does not mention that a mispredicted branch forces the pipeline to flush the wrongly fetched instructions...</pre>
+            <div class="sc-act-actions"><button class="sc-btn sc-btn-primary">Retry</button><button class="sc-btn sc-btn-secondary">Self-rate instead</button></div>
+          </div>
+        </div>
+        <div class="mock-gap"></div>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN 4: digest pipeline + rendered result ================= -->
+    <div class="mock-screen" id="s4">
+      <div class="sc-session-screen">
+        <div class="sc-session-header">
+          <div class="sc-session-meta"><span class="sc-session-pill">EXPLAIN</span><span class="sc-session-progress-text">Digest on, 3 notes, concept: branch prediction</span></div>
+          <div class="sc-session-close">x</div>
+        </div>
+
+        <div class="mock-label">While generating</div>
+        <div class="sc-activity running">
+          <div class="sc-activity-head">
+            <span class="sc-act-dot"></span>
+            <div><div class="sc-act-title">Claude is working</div><div class="sc-act-sub">Reading 3 notes through a digest</div></div>
+            <span class="sc-act-spacer"></span>
+            <div class="sc-act-meta"><span class="sc-model-chip">claude-haiku-5-5</span><span>1:12</span></div>
+            <button class="sc-act-btn danger">Cancel</button>
+          </div>
+          <ul class="sc-steps">
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Check saved digests</span><span class="sc-step-meta">2 of 3 ready</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Build digest: Branch Predictors</span><span class="sc-step-meta">2 sections, 14s</span></li>
+            <li class="sc-step done"><span class="sc-step-mark"></span><span class="sc-step-label">Pick sections relevant to the concept</span><span class="sc-step-meta">9 of 22 sections, 11,840 chars</span></li>
+            <li class="sc-step active"><span class="sc-step-mark"></span><span class="sc-step-label">Write explanation with diagrams</span><span class="sc-step-meta">streaming, 1,204 chars</span></li>
+            <li class="sc-step"><span class="sc-step-mark"></span><span class="sc-step-label">Save to your vault</span><span class="sc-step-meta"></span></li>
+          </ul>
+          <div class="sc-stream-wrap">
+            <div class="sc-stream-head"><span class="sc-stream-label">Live output</span><div class="sc-stream-tools"><button>Copy</button><button>Hide</button></div></div>
+            <pre class="sc-stream">&gt; Branch prediction guesses which way a branch will go so the pipeline never has to wait for the answer.
+
+## Key Components
+- **Branch history table**: remembers what each branch did last time
+- **Predictor**: turns that history into a taken / not-taken guess
+
+## Diagram
+```mermaid
+flowchart TD
+    A[Fetch branch] --> B{Predict}<span class="caret"></span></pre>
+          </div>
+        </div>
+
+        <div class="mock-label">Result: rendered, then saved automatically</div>
+        <div class="sc-explain-result">
+          <div class="sc-result-head">
+            <span class="ttl">Branch prediction in pipelined CPUs</span>
+            <button class="sc-act-btn">Open note</button>
+            <button class="sc-act-btn">Regenerate</button>
+          </div>
+          <div class="sc-saved-bar"><span class="ok">Saved</span><span class="path">Study Conductor/Branch prediction in pipelined CPUs.md</span><span>3 source notes, used digest, 9 of 22 sections read in full</span></div>
+          <div class="sc-md">
+            <blockquote>Branch prediction guesses which way a branch will go, so the pipeline keeps fetching instead of waiting for the answer. A wrong guess costs a flush.</blockquote>
+            <h2>Key Components</h2>
+            <ul><li><b>Branch history table</b>: remembers what each branch did last time</li><li><b>Predictor</b>: turns that history into a taken or not-taken guess</li><li><b>Flush logic</b>: throws away wrongly fetched instructions</li></ul>
+            <h2>Diagram</h2>
+            <div class="sc-mermaid">
+              <svg viewBox="0 0 640 210" width="640" height="210" xmlns="http://www.w3.org/2000/svg">
+                <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--text-muted)"/></marker></defs>
+                <rect class="mm-node" x="10" y="75" width="110" height="46" rx="8"/><text class="mm-text" x="65" y="98">Fetch branch</text>
+                <rect class="mm-node" x="170" y="75" width="110" height="46" rx="8"/><text class="mm-text" x="225" y="98">Predict</text>
+                <rect class="mm-node" x="330" y="75" width="120" height="46" rx="8"/><text class="mm-text" x="390" y="98">Keep fetching</text>
+                <rect class="mm-node" x="500" y="75" width="130" height="46" rx="8"/><text class="mm-text" x="565" y="98">Branch resolves</text>
+                <rect class="mm-node mm-good" x="500" y="10" width="130" height="40" rx="8"/><text class="mm-text" x="565" y="30">Guess right: commit</text>
+                <rect class="mm-node mm-bad" x="500" y="150" width="130" height="50" rx="8"/><text class="mm-text" x="565" y="170">Guess wrong: flush</text><text class="mm-text" x="565" y="187">and refetch</text>
+                <path class="mm-edge" d="M120,98 L168,98" marker-end="url(#ar)"/>
+                <path class="mm-edge" d="M280,98 L328,98" marker-end="url(#ar)"/>
+                <path class="mm-edge" d="M450,98 L498,98" marker-end="url(#ar)"/>
+                <path class="mm-edge" d="M565,75 L565,52" marker-end="url(#ar)"/>
+                <path class="mm-edge" d="M565,121 L565,148" marker-end="url(#ar)"/>
+              </svg>
+            </div>
+            <h2>Predictor types compared</h2>
+            <table>
+              <tr><th>Predictor</th><th>Remembers</th><th>Typical accuracy</th><th>Cost</th></tr>
+              <tr><td>Static</td><td>Nothing</td><td>60 to 70%</td><td>Lowest</td></tr>
+              <tr><td>1-bit</td><td>Last outcome</td><td>80 to 90%</td><td>Low</td></tr>
+              <tr><td>2-bit saturating</td><td>Last two outcomes</td><td>90 to 95%</td><td>Medium</td></tr>
+            </table>
+            <div class="sc-callout"><div class="ct">Key takeaways</div>A wrong guess costs a pipeline flush, so accuracy matters more as pipelines get deeper. Two-bit counters avoid flip-flopping on loop branches.</div>
+          </div>
+        </div>
+        <div class="mock-gap"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ---------- chrome: screen tabs + theme ---------- */
+const screens = document.querySelectorAll('.mock-screen');
+document.querySelectorAll('.mock-bar [data-screen]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.mock-bar [data-screen]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  screens.forEach(s => s.classList.toggle('active', s.id === b.dataset.screen));
+  document.querySelector('.view-content').scrollTop = 0;
+  document.getElementById('replay').style.display = b.dataset.screen === 's2' ? '' : 'none';
+  if (b.dataset.screen === 's2') runSim();
+}));
+document.getElementById('theme').addEventListener('click', e => {
+  const light = document.body.classList.toggle('theme-light');
+  document.body.classList.toggle('theme-dark', !light);
+  e.target.textContent = light ? 'Switch to dark' : 'Switch to light';
+});
+
+/* ---------- screen 1: vault note picker ---------- */
+const NOTES = [
+  { id: 1, title: 'Digital Design and Computer Architecture', folder: 'Hardware', chars: 9840, tracked: true, digest: true },
+  { id: 2, title: 'Pipelining and Hazards', folder: 'Hardware', chars: 3210, tracked: true, digest: true },
+  { id: 3, title: 'Branch Predictors', folder: 'Hardware', chars: 2480, tracked: false },
+  { id: 4, title: 'Cache Memory Basics', folder: 'Hardware', chars: 4060, tracked: false },
+  { id: 5, title: 'Boolean Algebra', folder: 'Math', chars: 1920, tracked: true },
+  { id: 6, title: 'Daily 2026-12-01', folder: 'Journal', chars: 640, tracked: false },
+];
+const BUDGET = 40000;
+let selected = [2, 3, 1];
+let folder = 'All';
+let query = '';
+const fmt = n => n.toLocaleString('en-US');
+
+function allocate() {
+  const items = selected.map(id => NOTES.find(n => n.id === id)).sort((a, b) => a.chars - b.chars);
+  let remaining = BUDGET, left = items.length; const out = {};
+  for (const n of items) {
+    const share = Math.floor(remaining / left);
+    out[n.id] = Math.min(n.chars, share);
+    remaining -= out[n.id]; left--;
+  }
+  return out;
+}
+
+function renderPicker() {
+  const alloc = allocate();
+  const total = selected.reduce((s, id) => s + NOTES.find(n => n.id === id).chars, 0);
+  const over = total > BUDGET;
+
+  const folders = ['All', ...new Set(NOTES.map(n => n.folder))];
+  const fEl = document.getElementById('folders');
+  fEl.innerHTML = '';
+  folders.forEach(f => {
+    const b = document.createElement('button');
+    b.textContent = f; if (f === folder) b.className = 'on';
+    b.onclick = () => { folder = f; renderPicker(); };
+    fEl.appendChild(b);
+  });
+
+  const list = document.getElementById('pickList');
+  list.innerHTML = '';
+  const rows = NOTES.filter(n => (folder === 'All' || n.folder === folder) && n.title.toLowerCase().includes(query.toLowerCase()));
+  if (!rows.length) list.innerHTML = '<div class="sc-picker-empty">No notes match.</div>';
+  rows.forEach(n => {
+    const r = document.createElement('div');
+    r.className = 'sc-picker-row' + (selected.includes(n.id) ? ' sel' : '');
+    r.innerHTML = '<span class="sc-check"></span><div class="sc-picker-main"><div class="sc-picker-title"></div><div class="sc-picker-path"></div></div>' +
+      (n.digest ? '<span class="sc-digest-tag">digest ready</span>' : '') + (n.tracked ? '<span class="sc-tracked-tag">tracked</span>' : '') + '<span class="sc-picker-size"></span>';
+    r.querySelector('.sc-picker-title').textContent = n.title;
+    r.querySelector('.sc-picker-path').textContent = n.folder + '/' + n.title + '.md';
+    const size = r.querySelector('.sc-picker-size');
+    size.textContent = fmt(n.chars) + ' chars';
+    if (selected.includes(n.id) && alloc[n.id] < n.chars) {
+      size.insertAdjacentHTML('afterbegin', '<span class="sc-trim-tag">cut to ' + fmt(alloc[n.id]) + '</span> ');
+    }
+    r.onclick = () => { selected = selected.includes(n.id) ? selected.filter(x => x !== n.id) : [...selected, n.id]; renderPicker(); };
+    list.appendChild(r);
+  });
+
+  document.getElementById('budLeft').textContent = selected.length
+    ? selected.length + (selected.length === 1 ? ' note selected' : ' notes selected') + ', ' + fmt(total) + ' characters'
+    : 'No notes selected';
+  document.getElementById('budRight').textContent = over ? 'Too long to read in full: Claude will use a digest' : 'Fits: Claude reads all of it';
+  updateToggles();
+}
+
+function updateToggles() {
+  const vaultOpen = document.getElementById('vaultWrap').style.display !== 'none';
+  const pasteOpen = document.getElementById('pasteWrap').style.display !== 'none';
+  document.getElementById('togVault').textContent = vaultOpen ? '- Hide vault notes'
+    : selected.length ? '+ Vault notes (' + selected.length + ' selected)' : '+ Add vault notes';
+  document.getElementById('togPaste').textContent = pasteOpen ? '- Hide source material' : '+ Add source material';
+  updateGenBtn();
+}
+function updateGenBtn() {
+  const btn = document.getElementById('genBtn');
+  const hasConcept = document.getElementById('concept').value.trim() !== '';
+  if (hasConcept) { btn.textContent = 'Explain with Claude'; btn.removeAttribute('disabled'); }
+  else if (selected.length) {
+    btn.textContent = 'Explain ' + (selected.length === 1 ? 'this note' : 'these ' + selected.length + ' notes');
+    btn.removeAttribute('disabled');
+  } else { btn.textContent = 'Enter a concept or pick notes'; btn.setAttribute('disabled', 'true'); }
+}
+document.getElementById('concept').addEventListener('input', updateGenBtn);
+function toggleWrap(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  updateToggles();
+}
+document.getElementById('search').addEventListener('input', e => { query = e.target.value; renderPicker(); });
+document.getElementById('togVault').addEventListener('click', () => toggleWrap('vaultWrap'));
+document.getElementById('togPaste').addEventListener('click', () => toggleWrap('pasteWrap'));
+renderPicker();
+
+/* ---------- screen 2: live output simulation ---------- */
+const RESULT = {
+  clarityScore: 62,
+  gaps: [
+    { severity: 'ok', text: 'The laundry analogy shows overlap between stages and why throughput rises.' },
+    { severity: 'critical', text: 'Does not say that a wrong branch guess flushes the instructions already fetched.' },
+    { severity: 'moderate', text: 'Never names the five stages or says which stage resolves the branch.' },
+  ],
+  feedback: 'Strong intuition for overlap. Add what happens on a wrong guess and name the stages.'
+};
+const STEPS = [
+  'Build prompt', 'Start Claude', 'Wait for the first word', 'Receive reply', 'Read result'
+];
+let runToken = 0;
+const INSTANT = location.hash.includes('done');
+const sleep = ms => INSTANT ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+
+function paintSteps(states, metas) {
+  const ul = document.getElementById('steps'); ul.innerHTML = '';
+  STEPS.forEach((label, i) => {
+    const li = document.createElement('li');
+    li.className = 'sc-step ' + (states[i] || '');
+    li.innerHTML = '<span class="sc-step-mark"></span><span class="sc-step-label"></span><span class="sc-step-meta"></span>';
+    li.querySelector('.sc-step-label').textContent = label;
+    li.querySelector('.sc-step-meta').textContent = metas[i] || '';
+    ul.appendChild(li);
+  });
+}
+
+async function runSim() {
+  const my = ++runToken;
+  const act = document.getElementById('act');
+  const stream = document.getElementById('stream');
+  const result = document.getElementById('result');
+  const btn = document.getElementById('fBtn');
+  const cancel = document.getElementById('cancel');
+  const t0 = performance.now();
+  act.className = 'sc-activity running';
+  document.getElementById('actTitle').textContent = 'Claude is working';
+  document.getElementById('actSub').textContent = 'Analyzing your explanation against the source note';
+  cancel.style.display = '';
+  btn.textContent = 'Analyzing...'; btn.setAttribute('disabled', 'true');
+  result.style.display = 'none'; result.innerHTML = '';
+  stream.innerHTML = '<span class="caret"></span>';
+  const states = [], metas = [];
+  paintSteps(states, metas);
+
+  const tick = setInterval(() => {
+    if (my !== runToken) return clearInterval(tick);
+    document.getElementById('elapsed').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  }, 100);
+  const set = (i, st, meta) => { states[i] = st; if (meta !== undefined) metas[i] = meta; paintSteps(states, metas); };
+
+  set(0, 'active'); await sleep(450); if (my !== runToken) return;
+  set(0, 'done', '2,140 chars'); set(1, 'active'); await sleep(900); if (my !== runToken) return;
+  set(1, 'done', '0.9s'); set(2, 'active'); await sleep(1700); if (my !== runToken) return;
+  set(2, 'done', '1.7s'); set(3, 'active', 'streaming');
+  const text = JSON.stringify(RESULT, null, 2);
+  let i = 0;
+  while (i < text.length) {
+    if (my !== runToken) return;
+    i += INSTANT ? text.length : 4;
+    stream.innerHTML = '';
+    stream.appendChild(document.createTextNode(text.slice(0, i)));
+    stream.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
+    stream.scrollTop = stream.scrollHeight;
+    metas[3] = fmt(Math.min(i, text.length)) + ' chars';
+    paintSteps(states, metas);
+    await sleep(22);
+  }
+  set(3, 'done', fmt(text.length) + ' chars');
+  set(4, 'active'); await sleep(350); if (my !== runToken) return;
+  set(4, 'done', 'score ' + RESULT.clarityScore);
+  stream.textContent = text;
+  clearInterval(tick);
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  document.getElementById('elapsed').textContent = secs + 's';
+  act.className = 'sc-activity';
+  document.getElementById('actTitle').textContent = 'Done in ' + secs + 's';
+  document.getElementById('actSub').textContent = 'The output stays here so you can see exactly what Claude said';
+  cancel.style.display = 'none';
+  btn.textContent = 'Analyze with Claude'; btn.removeAttribute('disabled');
+
+  result.style.display = 'block';
+  const dotCls = { ok: 'ok', critical: 'critical', moderate: 'moderate' };
+  result.innerHTML =
+    '<div class="sc-gap-title-row"><span class="sc-gap-title">Gap Analysis</span><div><span class="sc-clarity-score-label">Clarity score</span><span class="sc-clarity-value">' + RESULT.clarityScore + '%</span></div></div>' +
+    '<div class="sc-gap-list">' + RESULT.gaps.map(g =>
+      '<div class="sc-gap-item gap-' + g.severity + '"><div class="sc-gap-dot dot-' + dotCls[g.severity] + '"></div><div class="sc-gap-text">' + g.text + '</div></div>').join('') + '</div>' +
+    '<div class="sc-feynman-actions"><button class="sc-btn sc-btn-secondary">Revise explanation</button><button class="sc-btn sc-btn-primary">Mark and continue</button></div>';
+}
+
+document.getElementById('cancel').addEventListener('click', () => {
+  runToken++;
+  const act = document.getElementById('act');
+  act.className = 'sc-activity cancelled';
+  document.getElementById('actTitle').textContent = 'Cancelled';
+  document.getElementById('actSub').textContent = 'Claude was stopped. Nothing was saved.';
+  document.getElementById('cancel').style.display = 'none';
+  const btn = document.getElementById('fBtn'); btn.textContent = 'Analyze with Claude'; btn.removeAttribute('disabled');
+  const stream = document.getElementById('stream'); const c = stream.querySelector('.caret'); if (c) c.remove();
+});
+document.getElementById('replay').addEventListener('click', runSim);
+let hidden = false;
+document.getElementById('hideOut').addEventListener('click', e => {
+  hidden = !hidden;
+  document.getElementById('stream').style.display = hidden ? 'none' : '';
+  e.target.textContent = hidden ? 'Show' : 'Hide';
+});
+document.getElementById('copyOut').addEventListener('click', e => {
+  navigator.clipboard && navigator.clipboard.writeText(document.getElementById('stream').textContent);
+  e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1200);
+});
+
+if (location.hash.includes('light')) document.getElementById('theme').click();
+const hashScreen = location.hash.match(/s[234]/);
+if (hashScreen) document.querySelector('[data-screen="' + hashScreen[0] + '"]').click();
+</script>
+</body>
+</html>
