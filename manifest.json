@@ -3,8 +3,8 @@
   "name": "Study Conductor",
   "version": "0.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Unified study session orchestrator - SRS, Feynman, Active Recall, all in one workflow.",
-  "author": "Study Conductor",
-  "authorUrl": "",
-  "isDesktopOnly": false
+  "description": "Study your notes with spaced repetition, Feynman checks, active recall, quizzes and visual explanations powered by your local Claude Code CLI.",
+  "author": "tung1883",
+  "authorUrl": "https://github.com/tung1883",
+  "isDesktopOnly": true
 }

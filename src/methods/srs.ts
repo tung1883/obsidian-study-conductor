@@ -116,11 +116,9 @@ export function getDueCards(cards: CardData[], now = Date.now()): CardData[] {
 
 export function computeSRSMastery(data: SRSData): number {
   if (!data.cards.length) return 0;
-  const now = Date.now();
   let total = 0;
   for (const card of data.cards) {
     // Cards with longer intervals and no recent lapses score higher
-    const retentionDays = (card.dueDate - now) / DAY_MS;
     const easeNorm = Math.min(1, (card.easeFactor - MIN_EASE) / (3.0 - MIN_EASE));
     const lapsePenalty = Math.max(0, 1 - card.lapses * 0.1);
     const intervalBonus = Math.min(1, card.interval / 30);

@@ -1,4 +1,4 @@
-import { askClaude, ClaudeResult } from '../claude';
+import type { ClaudeResult } from '../claude';
 import { Section, splitNote, batchSections, hashText, stripFrontmatter } from './chunk';
 
 export const SECTION_MAX = 12000;

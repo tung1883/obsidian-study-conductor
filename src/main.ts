@@ -67,10 +67,6 @@ export default class StudyConductorPlugin extends Plugin {
     }
   }
 
-  async onunload() {
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE);
-  }
-
   async openSession() {
     const existing = this.app.workspace.getLeavesOfType(VIEW_TYPE);
     if (existing.length) {

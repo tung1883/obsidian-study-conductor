@@ -165,7 +165,7 @@ export class SessionView extends ItemView {
       const row = list.createDiv({ cls: 'sc-note-row' });
       const badge = row.createSpan({ cls: `sc-method-badge badge-${note.suggestedMethod}` });
       badge.textContent = note.suggestedMethod.toUpperCase();
-      const nameEl = row.createSpan({ cls: 'sc-note-title', text: note.notePath.split('/').pop()?.replace(/\.md$/, '') ?? note.notePath });
+      row.createSpan({ cls: 'sc-note-title', text: note.notePath.split('/').pop()?.replace(/\.md$/, '') ?? note.notePath });
       const masteryWrap = row.createDiv({ cls: 'sc-mastery-bar' });
       const fill = masteryWrap.createDiv({ cls: 'sc-mastery-fill' });
       fill.style.width = `${note.mastery}%`;
@@ -184,7 +184,7 @@ export class SessionView extends ItemView {
         this.sessionNotes = [sessionNote];
         this.currentIndex = 0;
         this.masteryBefore = [note.mastery];
-        this.routeToMethod(sessionNote, note.suggestedMethod);
+        this.routeToMethod(note.suggestedMethod);
       });
 
       const quizBtn = actions.createEl('button', { cls: 'sc-btn sc-btn-secondary sc-row-btn', text: 'Quiz' });
@@ -316,10 +316,10 @@ export class SessionView extends ItemView {
     this.sessionNotes = notes;
     this.currentIndex = 0;
     this.masteryBefore = notes.map(n => n.data.mastery);
-    this.routeToMethod(notes[0], notes[0].data.suggestedMethod);
+    this.routeToMethod(notes[0].data.suggestedMethod);
   }
 
-  private routeToMethod(note: SessionNote, method: StudyMethod) {
+  private routeToMethod(method: StudyMethod) {
     this.screen = method;
     this.render();
   }
@@ -331,7 +331,7 @@ export class SessionView extends ItemView {
       this.render();
     } else {
       const note = this.sessionNotes[this.currentIndex];
-      this.routeToMethod(note, note.data.suggestedMethod);
+      this.routeToMethod(note.data.suggestedMethod);
     }
   }
 
@@ -369,7 +369,7 @@ export class SessionView extends ItemView {
       if (m === activeMethod) chip.addClass(`chip-active-${m}`);
       chip.addEventListener('click', () => {
         note.data.suggestedMethod = m;
-        this.routeToMethod(note, m);
+        this.routeToMethod(m);
       });
     }
   }

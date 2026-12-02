@@ -12,8 +12,6 @@ export class StudySettingsTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl('h2', { text: 'Study Conductor Settings' });
-
     new Setting(containerEl)
       .setName('Session size')
       .setDesc('Maximum number of notes per study session (1-50).')
@@ -45,7 +43,7 @@ export class StudySettingsTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Enable Claude AI features')
-      .setDesc('Use Claude CLI for gap analysis and answer scoring. Requires claude to be on PATH.')
+      .setDesc('Use the Claude Code CLI for explanations, gap analysis, scoring, quizzes, flashcards and summaries. Requires Claude Code to be installed and signed in.')
       .addToggle(toggle =>
         toggle
           .setValue(this.plugin.store.settings.claudeEnabled)
@@ -107,7 +105,7 @@ export class StudySettingsTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Claude executable path')
-      .setDesc('Path to the claude binary. Leave as "claude" if it is on your system PATH.')
+      .setDesc('Full path to the claude command, for example C:\\Users\\you\\AppData\\Roaming\\npm\\claude.cmd on Windows, or the output of "which claude" on macOS and Linux. Obsidian often does not see your shell PATH, so a full path is the most reliable choice.')
       .addText(text =>
         text
           .setPlaceholder('claude')

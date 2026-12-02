@@ -1,15 +1,32 @@
 {
   "name": "obsidian-study-conductor",
   "version": "0.1.0",
-  "description": "Unified study session orchestrator for Obsidian",
+  "description": "Study your notes with spaced repetition, Feynman checks, active recall, quizzes and visual explanations powered by the local Claude Code CLI.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
-    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "study",
+    "spaced-repetition",
+    "feynman",
+    "active-recall",
+    "claude"
+  ],
+  "author": "tung1883",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tung1883/obsidian-study-conductor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tung1883/obsidian-study-conductor/issues"
+  },
+  "homepage": "https://github.com/tung1883/obsidian-study-conductor#readme",
   "devDependencies": {
     "@types/node": "^16.11.6",
     "builtin-modules": "3.3.0",
