@@ -1,6 +1,6 @@
 {
   "name": "obsidian-study-conductor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Study your notes with spaced repetition, Feynman checks, active recall, quizzes and visual explanations powered by the local Claude Code CLI.",
   "main": "main.js",
   "scripts": {

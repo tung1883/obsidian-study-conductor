@@ -92,8 +92,34 @@ export class StudySettingsTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
+      .setName('Tutor shows correct answers')
+      .setDesc('The Socratic tutor always tells you whether your answer was right. When it was wrong or partly right, the correct answer is either hidden behind a button ("When I ask") or shown straight away ("Always").')
+      .addDropdown(drop =>
+        drop
+          .addOption('ask', 'When I ask')
+          .addOption('always', 'Always')
+          .setValue(this.plugin.store.settings.tutorShowAnswers)
+          .onChange(async value => {
+            await this.plugin.store.updateSettings({ tutorShowAnswers: value as 'ask' | 'always' });
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName('Flashcard destination')
+      .setDesc('Where generated flashcards are written. "In the note itself" adds a Flashcards section to the source note. "In a separate note" creates a flashcards note in the Flashcards subfolder and leaves the source note untouched.')
+      .addDropdown(drop =>
+        drop
+          .addOption('note', 'In the note itself')
+          .addOption('separate', 'In a separate note')
+          .setValue(this.plugin.store.settings.cardsTarget)
+          .onChange(async value => {
+            await this.plugin.store.updateSettings({ cardsTarget: value as 'note' | 'separate' });
+          }),
+      );
+
+    new Setting(containerEl)
       .setName('Explanations folder')
-      .setDesc('Where generated explanations are saved in your vault.')
+      .setDesc('Where generated explanations, saved quizzes and separate flashcard notes are kept in your vault.')
       .addText(text =>
         text
           .setPlaceholder('Study Conductor')

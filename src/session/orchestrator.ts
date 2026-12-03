@@ -4,6 +4,7 @@ import { StudyStore } from '../tracking/store';
 import { parseCards, syncCards, computeSRSMastery, getDueCards } from '../methods/srs';
 import { computeFeynmanMastery } from '../methods/feynman';
 import { computeRecallMastery } from '../methods/recall';
+import { socraticMastery } from '../methods/socratic';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -92,6 +93,7 @@ export function computeMastery(data: NoteStudyData): number {
   const srsMastery = data.methods.srs ? computeSRSMastery(data.methods.srs) : null;
   const feynmanMastery = data.methods.feynman ? computeFeynmanMastery(data.methods.feynman) : null;
   const recallMastery = data.methods.recall ? computeRecallMastery(data.methods.recall) : null;
+  const socraticScore = data.methods.socratic ? socraticMastery(data.methods.socratic) : null;
 
   let totalWeight = 0;
   let weightedSum = 0;
@@ -99,6 +101,7 @@ export function computeMastery(data: NoteStudyData): number {
   if (srsMastery !== null) { weightedSum += srsMastery * 0.5; totalWeight += 0.5; }
   if (feynmanMastery !== null) { weightedSum += feynmanMastery * 0.3; totalWeight += 0.3; }
   if (recallMastery !== null) { weightedSum += recallMastery * 0.2; totalWeight += 0.2; }
+  if (socraticScore !== null) { weightedSum += socraticScore * 0.3; totalWeight += 0.3; }
 
   if (totalWeight === 0) return 0;
   return Math.round(weightedSum / totalWeight);
@@ -118,7 +121,9 @@ export function updateDueDate(data: NoteStudyData, method: StudyMethod): NoteStu
   } else {
     const score = method === 'feynman'
       ? (data.methods.feynman?.lastClarityScore ?? 50)
-      : (data.methods.recall?.lastScore ?? 50);
+      : method === 'socratic'
+        ? (data.methods.socratic ? socraticMastery(data.methods.socratic) : 50)
+        : (data.methods.recall?.lastScore ?? 50);
 
     if (score < 50) {
       dueDate = now + DAY_MS;

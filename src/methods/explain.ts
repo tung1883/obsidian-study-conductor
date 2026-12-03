@@ -120,6 +120,28 @@ function joinNotes(notes: SourceNote[], pasted: string): string {
   return parts.join('\n\n');
 }
 
+// Returns the saved digest for a note, building and saving it first when it is missing or the note changed.
+export async function ensureDigest(note: SourceNote, digests: DigestCache, ask: AskStep, reporter?: Reporter): Promise<NoteDigest> {
+  const cached = digests.get(note.path, noteHash(note.content));
+  if (cached) return cached;
+
+  const step = reporter?.step(`Build digest: ${note.title}`);
+  const t0 = Date.now();
+  const res = await buildDigest(
+    note.content, note.title, note.mtime,
+    (prompt) => ask(prompt, step),
+    (done, total) => step?.meta(`part ${Math.min(done + 1, total)} of ${total}`),
+  );
+  if (res.ok === false) {
+    step?.fail();
+    if (res.reason === 'claude') throw new ClaudeFailure(res.result);
+    throw new ParseFailure(res.raw, `summarizing "${note.title}"`);
+  }
+  await digests.set(note.path, res.digest);
+  step?.done(`${res.digest.sections.length} sections, ${Math.round((Date.now() - t0) / 1000)}s`);
+  return res.digest;
+}
+
 interface Prepared {
   note: SourceNote;
   digest: NoteDigest;
@@ -136,24 +158,7 @@ async function prepareDigests(input: ExplainInput): Promise<Prepared[]> {
   const out: Prepared[] = [];
   for (let i = 0; i < notes.length; i++) {
     const note = notes[i];
-    let digest = cached[i];
-    if (!digest) {
-      const step = reporter.step(`Build digest: ${note.title}`);
-      const t0 = Date.now();
-      const res = await buildDigest(
-        note.content, note.title, note.mtime,
-        (prompt) => ask(prompt, step),
-        (done, total) => step.meta(`part ${Math.min(done + 1, total)} of ${total}`),
-      );
-      if (res.ok === false) {
-        step.fail();
-        if (res.reason === 'claude') throw new ClaudeFailure(res.result);
-        throw new ParseFailure(res.raw, `summarizing "${note.title}"`);
-      }
-      digest = res.digest;
-      await digests.set(note.path, digest);
-      step.done(`${digest.sections.length} sections, ${Math.round((Date.now() - t0) / 1000)}s`);
-    }
+    const digest = cached[i] ?? await ensureDigest(note, digests, ask, reporter);
     out.push({ note, digest, sections: digestSections(note.content, note.title) });
   }
   return out;
@@ -249,7 +254,17 @@ async function explainWholeParts(input: ExplainInput, prepared: Prepared[]): Pro
   return { material: `NOTE OVERVIEWS:\n${overviews}\n\nDETAILED EXPLANATIONS OF EACH PART:\n${partials.join('\n\n')}`, label: 'MATERIAL', total: all.length };
 }
 
-export async function explain(input: ExplainInput): Promise<ExplainOutput> {
+export interface GatheredMaterial {
+  material: string;
+  label: string;
+  usedDigest: boolean;
+  sectionsRead: number;
+  sectionsTotal: number;
+}
+
+// Reads the user's sources into the text Claude will work from: everything directly when it is short, otherwise
+// through digests (relevant sections for a concept, or explained parts for whole sources).
+export async function gatherMaterial(input: ExplainInput): Promise<GatheredMaterial> {
   const concept = input.concept.trim();
   const pasted = input.pasted.slice(0, DIRECT_LIMIT);
   const total = input.notes.reduce((s, n) => s + n.content.length, 0) + pasted.length;
@@ -280,8 +295,14 @@ export async function explain(input: ExplainInput): Promise<ExplainOutput> {
     }
   }
 
+  return { material, label, usedDigest: useDigest, sectionsRead, sectionsTotal };
+}
+
+export async function explain(input: ExplainInput): Promise<ExplainOutput> {
+  const concept = input.concept.trim();
+  const gathered = await gatherMaterial(input);
   const step = input.reporter.step('Write explanation with diagrams');
-  const res = must(await input.ask(explainPrompt(concept, material, label), step));
+  const res = must(await input.ask(explainPrompt(concept, gathered.material, gathered.label), step));
   step.done(`${fmt(res.text.length)} chars`);
-  return { markdown: cleanMarkdown(res.text), usedDigest: useDigest, sectionsRead, sectionsTotal };
+  return { markdown: cleanMarkdown(res.text), usedDigest: gathered.usedDigest, sectionsRead: gathered.sectionsRead, sectionsTotal: gathered.sectionsTotal };
 }

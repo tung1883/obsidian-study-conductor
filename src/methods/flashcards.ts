@@ -22,17 +22,20 @@ export function parseGeneratedCards(text: string): GeneratedCard[] {
   }
 }
 
-export async function generateFlashcards(noteContent: string, claudePath: string): Promise<GeneratedCard[]> {
+export async function generateFlashcards(noteContext: string, claudePath: string, existingFronts: string[] = []): Promise<GeneratedCard[]> {
+  const existing = existingFronts.length
+    ? `\nThe note already has cards with these fronts. Do not repeat or rephrase them, cover other material:\n${existingFronts.slice(0, 60).map(f => `- ${f}`).join('\n')}\n`
+    : '';
   const prompt = `Create spaced-repetition flashcards from the note below.
 
 Rules:
 - 5 to 12 cards covering the most important facts, definitions, and relationships
-- Each front is a specific question; each back is a short answer (under 30 words)
-- One idea per card, no yes/no questions
+- Each front is a specific question that has one clear answer; each back is a short answer (under 30 words)
+- One idea per card, no yes/no questions, and each card must make sense on its own without the note
 - Return ONLY a JSON array, no other text: [{"front": "...", "back": "..."}]
-
+${existing}
 NOTE:
-${noteContent.slice(0, 5000)}`;
+${noteContext}`;
 
   const result = await askClaude(prompt, claudePath);
   if (!result.success || !result.text) return [];

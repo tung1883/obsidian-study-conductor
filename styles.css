@@ -1113,8 +1113,19 @@
 }
 
 /* ===== NEW: source block (vault notes picker) ===== */
-.sc-source-toggles { display: flex; gap: 6px; margin-left: -12px; flex-wrap: wrap; }
-.sc-source-toggles .sc-btn-ghost { width: auto; height: auto; margin-bottom: 0; }
+/* Plain text links with no padding, so they line up with everything else. */
+.sc-source-toggles { display: flex; gap: 22px; flex-wrap: wrap; margin: 0; }
+.sc-link-toggle {
+  display: inline-block;
+  cursor: pointer;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-accent);
+}
+.sc-link-toggle:hover { color: var(--text-accent-hover); text-decoration: underline; }
+.sc-link-toggle:focus-visible { outline: 2px solid var(--interactive-accent); border-radius: 4px; }
 .sc-trim-tag { color: var(--color-orange); font-size: 11px; margin-right: 6px; }
 .sc-budget-text { margin-top: 8px; }
 .sc-picker {
@@ -1267,4 +1278,296 @@
 /* Rendered explanation host (Obsidian renders markdown, mermaid and callouts itself) */
 .sc-md-host {
   padding: 6px 22px 20px;
+}
+/* ---- Socratic method ---- */
+
+.badge-socratic {
+  background: rgba(var(--color-cyan-rgb, 0, 199, 190), 0.12);
+  color: var(--color-cyan, #00c7be);
+}
+
+.sc-session-pill.pill-socratic {
+  background: rgba(var(--color-cyan-rgb, 0, 199, 190), 0.12);
+  color: var(--color-cyan, #00c7be);
+}
+
+.chip-active-socratic {
+  background: rgba(var(--color-cyan-rgb, 0, 199, 190), 0.1);
+  border-color: var(--color-cyan, #00c7be);
+  color: var(--color-cyan, #00c7be);
+}
+
+.sc-tutor-intro {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+}
+
+.sc-tutor-intro-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.sc-tutor-intro-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.sc-skillmap {
+  padding: 14px 16px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+}
+
+.sc-skillmap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.sc-skillmap-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-normal);
+}
+
+.sc-skillmap-pct {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-skillmap-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.sc-skillmap-fill {
+  height: 100%;
+  background: var(--interactive-accent);
+  transition: width 0.3s;
+}
+
+.sc-skill-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sc-skill-row.focus {
+  background: rgba(var(--interactive-accent-rgb), 0.1);
+  color: var(--text-normal);
+}
+
+.sc-skill-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-skill-blocks {
+  display: flex;
+  gap: 3px;
+}
+
+.sc-skill-block {
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--background-modifier-border);
+}
+
+.sc-skill-block.on {
+  background: var(--interactive-accent);
+}
+
+.sc-skill-level {
+  width: 28px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-skillmap-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.sc-transcript {
+  flex-direction: column;
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.sc-msg {
+  padding: 10px 14px;
+  border-radius: 10px;
+  max-width: 92%;
+  border: 1px solid var(--background-modifier-border);
+}
+
+.sc-msg.tutor {
+  align-self: flex-start;
+  background: var(--background-secondary);
+}
+
+.sc-msg.student {
+  align-self: flex-end;
+  background: rgba(var(--interactive-accent-rgb), 0.1);
+  border-color: rgba(var(--interactive-accent-rgb), 0.3);
+}
+
+.sc-msg-who {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+}
+
+.sc-msg-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-normal);
+  white-space: pre-wrap;
+}
+
+.sc-tutor-input {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-tutor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-tutor-actions .sc-btn {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0 16px;
+}
+
+/* ---- Web page and PDF sources ---- */
+
+.sc-url-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sc-url-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-url-row .sc-btn {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0 16px;
+}
+
+.sc-source-status {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sc-source-status.err {
+  color: var(--color-red);
+}
+
+/* ---- Revise mistakes ---- */
+
+.sc-session-pill.pill-revise {
+  background: rgba(var(--color-red-rgb, 255, 59, 48), 0.12);
+  color: var(--color-red);
+}
+
+.sc-revise-origin {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sc-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+/* ---- Tutor verdicts and answers ---- */
+
+.sc-msg-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-verdict-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.sc-verdict-badge.correct {
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.14);
+  color: var(--color-green);
+}
+
+.sc-verdict-badge.partial {
+  background: rgba(var(--color-orange-rgb, 255, 149, 0), 0.14);
+  color: var(--color-orange);
+}
+
+.sc-verdict-badge.wrong {
+  background: rgba(var(--color-red-rgb, 255, 59, 48), 0.14);
+  color: var(--color-red);
+}
+
+.sc-msg-answer {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(var(--color-green-rgb, 52, 199, 89), 0.08);
+  border: 1px solid rgba(var(--color-green-rgb, 52, 199, 89), 0.25);
+}
+
+.sc-msg-answer-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-green);
+  margin-bottom: 2px;
+}
+
+.sc-msg .sc-icon-btn {
+  margin-top: 8px;
 }

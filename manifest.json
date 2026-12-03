@@ -1,7 +1,7 @@
 {
   "id": "study-conductor",
   "name": "Study Conductor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Study your notes with spaced repetition, Feynman checks, active recall, quizzes and visual explanations powered by your local Claude Code CLI.",
   "author": "tung1883",

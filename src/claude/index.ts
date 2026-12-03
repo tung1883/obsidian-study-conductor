@@ -53,7 +53,7 @@ const buildArgs = (): string[] => [
   '--tools', '', '--no-session-persistence', '--system-prompt', SYSTEM_PROMPT,
 ];
 
-export async function askClaude(prompt: string, claudePath = 'claude', opts: AskOptions = {}): Promise<ClaudeResult> {
+async function runClaudeOnce(prompt: string, claudePath: string, opts: AskOptions): Promise<ClaudeResult> {
   const started = Date.now();
   const fail = (error: ClaudeErrorKind, detail = '', text = ''): ClaudeResult =>
     ({ text, success: false, error, detail, ms: Date.now() - started });
@@ -159,6 +159,25 @@ export async function askClaude(prompt: string, claudePath = 'claude', opts: Ask
     child.stdin?.write(prompt, 'utf8');
     child.stdin?.end();
   });
+}
+
+// Claude Code updates itself through npm, which briefly deletes and recreates the claude command. A call made in
+// that window fails before Claude even starts, so retry a couple of times instead of reporting an error.
+const COMMAND_MISSING = /is not recognized as an internal or external command|batch file cannot be found|ENOENT|No such file or directory/i;
+const RETRY_DELAY_MS = 2500;
+const MAX_ATTEMPTS = 3;
+
+export async function askClaude(prompt: string, claudePath = 'claude', opts: AskOptions = {}): Promise<ClaudeResult> {
+  let result = await runClaudeOnce(prompt, claudePath, opts);
+  for (let attempt = 1; attempt < MAX_ATTEMPTS; attempt++) {
+    const neverStarted = !result.success && result.error !== 'cancelled' && result.error !== 'timeout'
+      && !result.text && COMMAND_MISSING.test(result.detail ?? '');
+    if (!neverStarted) break;
+    await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+    if (opts.signal?.aborted) return { ...result, error: 'cancelled' };
+    result = await runClaudeOnce(prompt, claudePath, opts);
+  }
+  return result;
 }
 
 export async function checkClaudeAvailable(claudePath: string): Promise<boolean> {

@@ -19,32 +19,39 @@ export type AnalyzeOutcome =
 
 const SEVERITIES = ['critical', 'moderate', 'ok'];
 
+export function feynmanPrompt(noteContext: string, explanation: string): string {
+  return `You are a strict but fair study coach evaluating a student's Feynman-technique explanation. The student explained the note below in their own words, as if teaching a beginner.
+
+NOTE (the source of truth):
+${noteContext}
+
+STUDENT EXPLANATION:
+${explanation}
+
+How to judge:
+- Compare the explanation with the note's key ideas. Credit only what the student actually wrote. Do not fill in ideas they did not express, even if they are implied.
+- A vague or partly correct statement earns partial credit, not full. A statement that contradicts the note is a critical gap.
+- Judge clarity for a beginner: are terms defined, are the steps in a sensible order, is there a concrete example or analogy?
+- Do not flatter. Say plainly what is right and what is missing.
+
+Score bands for clarityScore: 0-29 mostly wrong or off-topic; 30-59 some correct ideas but major gaps or errors; 60-79 mostly accurate with a few gaps or unclear parts; 80-100 accurate, complete and clear for a beginner.
+
+Return ONLY valid JSON, no other text:
+{
+  "clarityScore": <integer 0-100>,
+  "gaps": [ { "severity": "critical" | "moderate" | "ok", "text": "<one specific sentence that names the concept>" } ],
+  "feedback": "<2-3 sentences. End with ONE question that would lead the student to discover their biggest gap. Do not answer it.>"
+}
+
+Gaps: 2 to 5 items. "critical" is a missing central idea or an error. "moderate" is a missing detail or an unclear part. "ok" is something the student explained correctly (refer to their wording). Be specific and name the concept from the note. Never write generic advice such as "add more detail".`;
+}
+
 export async function analyzeFeynman(
-  sourceNote: string,
+  noteContext: string,
   userExplanation: string,
   ask: (prompt: string) => Promise<ClaudeResult>,
 ): Promise<AnalyzeOutcome> {
-  const prompt = `You are a study coach evaluating a student's Feynman-technique explanation.
-
-SOURCE NOTE:
-${sourceNote.slice(0, 2000)}
-
-STUDENT EXPLANATION:
-${userExplanation}
-
-Evaluate how well the explanation captures the source material. Return ONLY valid JSON in this exact shape:
-{
-  "clarityScore": <integer 0-100>,
-  "gaps": [
-    { "severity": "critical" | "moderate" | "ok", "text": "<one sentence describing a gap or strength>" }
-  ],
-  "feedback": "<2-3 sentence overall feedback>"
-}
-
-Rules:
-- clarityScore 0-100 reflects conceptual accuracy and completeness
-- gaps: list 2-5 items; use "ok" severity for things the student got right
-- Do not include any text outside the JSON`;
+  const prompt = feynmanPrompt(noteContext, userExplanation);
 
   const result = await ask(prompt);
   if (!result.success) return { ok: false, reason: 'claude', result };
